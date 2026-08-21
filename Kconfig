@@ -1,0 +1,11 @@
+# Copyright (c) 2026
+# SPDX-License-Identifier: MIT
+
+config ZMK_KSCAN_4_DIRECTION_SWITCH_DRIVER
+    bool "4-direction switch kscan driver"
+    default y
+    select GPIO
+    select ZMK_DEBOUNCE
+    depends on DT_HAS_ZMK_KSCAN_4_DIRECTION_SWITCH_ENABLED
+    help
+      Enable support for a 4-direction + push switch kscan driver.
