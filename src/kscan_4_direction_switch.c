@@ -159,6 +159,8 @@ struct kscan_4way_data {
   bool direction_pending;
   int64_t direction_pending_until;
   bool push_active;
+  // LEVEL interrupts need to wait for the opposite level while a key is held.
+  bool interrupt_waiting_for_release;
   uint32_t last_raw_mask;
   uint32_t last_debounced_mask;
 };
@@ -299,7 +301,11 @@ static int kscan_4way_interrupt_configure(const struct device *dev,
   return 0;
 }
 static int kscan_4way_interrupt_enable(const struct device *dev) {
-  return kscan_4way_interrupt_configure(dev, GPIO_INT_EDGE_BOTH);
+  const struct kscan_4way_data *data = dev->data;
+
+  return kscan_4way_interrupt_configure(
+      dev, data->interrupt_waiting_for_release ? GPIO_INT_LEVEL_INACTIVE
+                                               : GPIO_INT_LEVEL_ACTIVE);
 }
 
 static int kscan_4way_interrupt_disable(const struct device *dev) {
@@ -331,6 +337,12 @@ static void kscan_4way_read_continue(const struct device *dev) {
 }
 
 static void kscan_4way_read_end(const struct device *dev) {
+  struct kscan_4way_data *data = dev->data;
+
+  // Keep the interrupt enabled while waiting for the current logical state
+  // to change. Re-enabling LEVEL_ACTIVE while a key is still held would
+  // immediately invoke the callback again and keep the device busy.
+  data->interrupt_waiting_for_release = data->last_debounced_mask != 0;
   kscan_4way_interrupt_enable(dev);
 }
 
@@ -522,6 +534,7 @@ static int kscan_4way_init(const struct device *dev) {
   data->direction_active = KSCAN_4WAY_DIRECTION_NONE;
   data->direction_pending = false;
   data->push_active = false;
+  data->interrupt_waiting_for_release = false;
   data->last_raw_mask = UINT32_MAX;
   data->last_debounced_mask = UINT32_MAX;
 
