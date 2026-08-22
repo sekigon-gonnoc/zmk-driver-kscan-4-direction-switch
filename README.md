@@ -12,7 +12,7 @@
 
 ## Example overlay
 
-P0.20, P0.19, P0.16, P0.18の4ピンで読みとる例(torabo-tsuki LP)
+- P0.20, P0.19, P0.16, P0.18の4ピンで読みとる例(torabo-tsuki LP)
 
 ```dts
 / {
@@ -54,3 +54,6 @@ P0.20, P0.19, P0.16, P0.18の4ピンで読みとる例(torabo-tsuki LP)
     }
 };
 ```
+
+- 別途physical layoutやkeymapの変更が必要です
+  - 参考: [torabo-tsuki LP用スニペット](https://github.com/sekigon-gonnoc/zmk-keyboard-torabo-tsuki-lp/tree/master/snippets/kscan-4-direction-switch)
